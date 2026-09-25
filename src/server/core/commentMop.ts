@@ -12,7 +12,7 @@ async function actionAllCommentsInThread (comment: Comment, nukeProps: NukeProps
     const promises: Promise<void>[] = [];
     let actioned = false;
 
-    if (comment.body !== "[deleted]" && comment.authorName !== "[deleted]") {
+    if (comment.body !== "[deleted]") {
         if (nukeProps.remove && (!nukeProps.skipDistinguished || !comment.isDistinguished()) && (!nukeProps.skipAlreadyActioned || !comment.removed)) {
             promises.push(comment.remove());
             actioned = true;

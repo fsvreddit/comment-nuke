@@ -20,6 +20,10 @@ Comment Mop is open source and licensed under the BSD Three Clause license. [The
 
 ## Change History
 
+### v9.3.1
+
+* Fixed a bug that could result in comments from deleted users from being skipped
+
 ### v9.3.0
 
 * "Success" message now tells you how many comments were locked/removed
