@@ -1,20 +1,12 @@
 import { Hono } from "hono";
 import { createServer, getServerPort } from "@devvit/web/server";
 import { getRequestListener } from "@hono/node-server";
-import { onModAction } from "./triggers";
-import { handleMopCommentsMenu } from "./menus";
-import { handleMopCommentsForm } from "./forms";
+import { routes } from "./routes";
+import { registerRoutes } from "devvit-routes-helper";
 
 const application = new Hono();
 
-// Triggers
-application.post("/internal/triggers/mod-action", onModAction);
-
-// Menus
-application.post("/internal/menus/mop-comments", handleMopCommentsMenu);
-
-// Forms
-application.post("/internal/forms/mop-comments", handleMopCommentsForm);
+registerRoutes(application, routes);
 
 const server = createServer(getRequestListener(application.fetch));
 server.on("error", (err) => {
