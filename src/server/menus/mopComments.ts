@@ -2,6 +2,7 @@ import { UiResponse } from "@devvit/web/shared";
 import type { Context } from "hono";
 import { getNukeDefaults, NukeFormField, preCheckNukePermissions } from "../core";
 import { context } from "@devvit/web/server";
+import { FormNames } from "../forms";
 
 export const handleMopCommentsMenu = async (c: Context) => {
     const modCheckResult = await preCheckNukePermissions();
@@ -10,7 +11,9 @@ export const handleMopCommentsMenu = async (c: Context) => {
         return c.json(modCheckResult);
     }
 
-    console.log(`Showing mop form via commentId ${context.commentId} or postId ${context.postId}`);
+    const targetId = context.commentId ?? context.postId;
+
+    console.log(`Showing mop form for ${targetId}`);
 
     let formTitle: string;
     if (context.commentId) {
@@ -29,7 +32,7 @@ export const handleMopCommentsMenu = async (c: Context) => {
 
     return c.json<UiResponse>({
         showForm: {
-            name: "mopComments",
+            name: FormNames.MopComments,
             form: {
                 title: formTitle,
                 fields: [
