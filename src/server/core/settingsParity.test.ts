@@ -3,15 +3,10 @@ import { describe, expect, test } from "vitest";
 import devvitConfig from "../../../devvit.json";
 import { AppSetting } from "./settings.js";
 
-interface DevvitConfig {
-    settings?: Record<string, Record<string, unknown>>;
-}
+type SettingNode = { type: string; fields?: Record<string, unknown> };
 
-function getDevvitSettingKeys (): string[] {
-    const config = devvitConfig as DevvitConfig;
-    const settingsByScope = Object.values(config.settings ?? {});
-
-    return [...new Set(settingsByScope.flatMap(scopeSettings => Object.keys(scopeSettings)))].sort();
+function flattenSettingKeys (settings: Record<string, SettingNode>): string[] {
+    return Object.entries(settings).flatMap(([key, value]) => value.type === "group" && value.fields ? Object.keys(value.fields) : [key]);
 }
 
 function getAppSettingValues (): string[] {
@@ -25,7 +20,7 @@ function getMissingValues (source: string[], target: string[]): string[] {
 
 describe("App settings parity", () => {
     test("devvit.json settings are all represented in AppSetting", () => {
-        const devvitSettings = getDevvitSettingKeys();
+        const devvitSettings = flattenSettingKeys(devvitConfig.settings.subreddit).sort();
         const appSettings = getAppSettingValues();
 
         expect(
@@ -35,7 +30,7 @@ describe("App settings parity", () => {
     });
 
     test("AppSetting entries are all represented in devvit.json settings", () => {
-        const devvitSettings = getDevvitSettingKeys();
+        const devvitSettings = flattenSettingKeys(devvitConfig.settings.subreddit).sort();
         const appSettings = getAppSettingValues();
 
         expect(

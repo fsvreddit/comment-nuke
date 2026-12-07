@@ -4,3 +4,7 @@ export enum NukeFormField {
     SkipDistinguished = "skipDistinguished",
     SkipAlreadyActioned = "skipAlreadyActioned",
 }
+
+export enum SchedulerJob {
+    UpgradeNotifier = "upgradeNotifier",
+}

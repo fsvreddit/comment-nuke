@@ -17,4 +17,5 @@ export enum AppSetting {
     SkipDistinguished = "skipDistinguished",
     SkipAlreadyActioned = "skipAlreadyActioned",
     RestrictedMods = "restrictedMods",
+    UpgradeNotifier = "upgradeNotifier",
 }

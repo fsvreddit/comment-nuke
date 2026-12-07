@@ -1,24 +1,12 @@
-import { DevvitRouteDefinition, DevvitRouteType } from "devvit-routes-helper";
-import { onModAction } from "../triggers";
-import { handleMopCommentsMenu } from "../menus";
-import { handleMopCommentsForm } from "../forms";
+import { DevvitRouteDefinition } from "devvit-routes-helper";
+import { triggerRoutes } from "../triggers";
+import { menuRoutes } from "../menus";
+import { formRoutes } from "../forms";
+import { taskRoutes } from "../tasks";
 
 export const routes: DevvitRouteDefinition = [
-    {
-        type: DevvitRouteType.Trigger,
-        triggerType: "onModAction",
-        path: "/internal/triggers/mod-action",
-        handler: onModAction,
-    },
-    {
-        type: DevvitRouteType.Menu,
-        path: "/internal/menus/mop-comments",
-        handler: handleMopCommentsMenu,
-    },
-    {
-        type: DevvitRouteType.Form,
-        formName: "mopComments",
-        path: "/internal/forms/mop-comments",
-        handler: handleMopCommentsForm,
-    },
+    ...triggerRoutes,
+    ...taskRoutes,
+    ...menuRoutes,
+    ...formRoutes,
 ];

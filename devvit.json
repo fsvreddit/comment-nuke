@@ -34,36 +34,61 @@
     },
     "settings": {
         "subreddit": {
-            "remove": {
-                "label": "Default for Remove Comments",
-                "type": "boolean",
-                "defaultValue": true
+            "group_Defaults": {
+                "type": "group",
+                "label": "Comment Mop Defaults",
+                "fields": {
+                    "remove": {
+                        "label": "Default for Remove Comments",
+                        "type": "boolean",
+                        "defaultValue": true
+                    },
+                    "lock": {
+                        "label": "Default for Lock Comments",
+                        "type": "boolean",
+                        "defaultValue": false
+                    },
+                    "skipDistinguished": {
+                        "label": "Default for Skip Distinguished Comments",
+                        "type": "boolean",
+                        "defaultValue": true
+                    },
+                    "skipAlreadyActioned": {
+                        "label": "Default for Skip Already Actioned Comments",
+                        "helpText": "If set, comments already removed or locked (depending on what actions have been selected) won't get removed or locked again. Generally speaking, this is the desired behavior.",
+                        "type": "boolean",
+                        "defaultValue": true
+                    },
+                    "restrictedMods": {
+                        "label": "Restricted Mods",
+                        "type": "string",
+                        "helpText": "A comma-separated list of mods who may not use Comment Mop. Not case sensitive."
+                    }
+                }
             },
-            "lock": {
-                "label": "Default for Lock Comments",
-                "type": "boolean",
-                "defaultValue": false
-            },
-            "skipDistinguished": {
-                "label": "Default for Skip Distinguished Comments",
-                "type": "boolean",
-                "defaultValue": true
-            },
-            "skipAlreadyActioned": {
-                "label": "Default for Skip Already Actioned Comments",
-                "helpText": "If set, comments already removed or locked (depending on what actions have been selected) won't get removed or locked again. Generally speaking, this is the desired behavior.",
-                "type": "boolean",
-                "defaultValue": true
-            },
-            "restrictedMods": {
-                "label": "Restricted Mods",
-                "type": "string",
-                "helpText": "A comma-separated list of mods who may not use Comment Mop. Not case sensitive."
+            "group_UpgradeNotifier": {
+                "type": "group",
+                "label": "Upgrade Notifier",
+                "fields": {
+                    "upgradeNotifier": {
+                        "label": "Enable Upgrade Notifier",
+                        "helpText": "Receive notifications when Comment Mop has a new release available",
+                        "type": "boolean",
+                        "defaultValue": true
+                    }
+                }
             }
         }
     },
     "triggers": {
+        "onAppInstall": "/internal/triggers/app-install",
+        "onAppUpgrade": "/internal/triggers/app-upgrade",
         "onModAction": "/internal/triggers/mod-action"
+    },
+    "scheduler": {
+        "tasks": {
+            "upgradeNotifier": "/internal/tasks/upgrade-notifier"
+        }
     },
     "permissions": {
         "reddit": true,
