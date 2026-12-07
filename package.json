@@ -12,7 +12,7 @@
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "login": "devvit login",
     "test": "vitest run --config vitest.config.ts",
-    "type-check": "tsc --build"
+    "type-check": "tsc --build --noEmit"
   },
   "engines": {
     "node": ">=24.18.0"
