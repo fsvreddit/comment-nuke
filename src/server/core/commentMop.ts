@@ -6,6 +6,16 @@ import { NukeProps } from ".";
 interface ActionResult {
     promises: Promise<void>[];
     commentsActioned: number;
+    subtreeFailures: number;
+}
+
+function queueAction (promises: Promise<void>[], action: () => Promise<void>) {
+    try {
+        promises.push(action());
+    } catch (e) {
+        const error = e instanceof Error ? e : new Error(String(e));
+        promises.push(Promise.reject(error));
+    }
 }
 
 async function actionAllCommentsInThread (comment: Comment, nukeProps: NukeProps): Promise<ActionResult> {
@@ -14,32 +24,68 @@ async function actionAllCommentsInThread (comment: Comment, nukeProps: NukeProps
 
     if (comment.body !== "[deleted]") {
         if (nukeProps.remove && (!nukeProps.skipDistinguished || !comment.isDistinguished()) && (!nukeProps.skipAlreadyActioned || !comment.removed)) {
-            promises.push(comment.remove());
+            queueAction(promises, () => comment.remove());
             actioned = true;
         }
 
         if (nukeProps.lock && (!nukeProps.skipAlreadyActioned || !comment.locked)) {
-            promises.push(comment.lock());
+            queueAction(promises, () => comment.lock());
             actioned = true;
         }
     }
 
-    const replies = await comment.replies.all();
-    const actions = await Promise.all(replies.map(reply => actionAllCommentsInThread(reply, nukeProps)));
+    let replies: Comment[];
+    try {
+        replies = await comment.replies.all();
+    } catch (e) {
+        console.warn(`${comment.id}: Failed to fetch replies for subtree:`, e);
+        return {
+            promises,
+            commentsActioned: actioned ? 1 : 0,
+            subtreeFailures: 1,
+        };
+    }
+
+    const settledActions = await Promise.allSettled(replies.map(reply => actionAllCommentsInThread(reply, nukeProps)));
+    const fulfilledActions = settledActions.filter((action): action is PromiseFulfilledResult<ActionResult> => action.status === "fulfilled");
+    const rejectedActions = settledActions.filter(action => action.status === "rejected");
+
+    if (rejectedActions.length > 0) {
+        console.warn(`${comment.id}: ${rejectedActions.length} ${pluralize("subtree", rejectedActions.length)} failed during traversal.`);
+    }
 
     return {
-        promises: [...promises, ...actions.map(action => action.promises).flat()],
-        commentsActioned: (actioned ? 1 : 0) + actions.reduce((sum, action) => sum + action.commentsActioned, 0),
+        promises: [...promises, ...fulfilledActions.map(action => action.value.promises).flat()],
+        commentsActioned: (actioned ? 1 : 0) + fulfilledActions.reduce((sum, action) => sum + action.value.commentsActioned, 0),
+        subtreeFailures: rejectedActions.length + fulfilledActions.reduce((sum, action) => sum + action.value.subtreeFailures, 0),
     };
 }
 
-async function actionAllCommentsInPost (post: Post, nukeProps: NukeProps) {
-    const replies = await post.comments.all();
-    const actions = await Promise.all(replies.map(reply => actionAllCommentsInThread(reply, nukeProps)));
+async function actionAllCommentsInPost (post: Post, nukeProps: NukeProps): Promise<ActionResult> {
+    let replies: Comment[];
+    try {
+        replies = await post.comments.all();
+    } catch (e) {
+        console.warn(`${post.id}: Failed to fetch comments for post:`, e);
+        return {
+            promises: [],
+            commentsActioned: 0,
+            subtreeFailures: 1,
+        };
+    }
+
+    const settledActions = await Promise.allSettled(replies.map(reply => actionAllCommentsInThread(reply, nukeProps)));
+    const fulfilledActions = settledActions.filter((action): action is PromiseFulfilledResult<ActionResult> => action.status === "fulfilled");
+    const rejectedActions = settledActions.filter(action => action.status === "rejected");
+
+    if (rejectedActions.length > 0) {
+        console.warn(`${post.id}: ${rejectedActions.length} ${pluralize("subtree", rejectedActions.length)} failed during traversal.`);
+    }
 
     return {
-        promises: actions.map(action => action.promises).flat(),
-        commentsActioned: actions.reduce((sum, action) => sum + action.commentsActioned, 0),
+        promises: fulfilledActions.map(action => action.value.promises).flat(),
+        commentsActioned: fulfilledActions.reduce((sum, action) => sum + action.value.commentsActioned, 0),
+        subtreeFailures: rejectedActions.length + fulfilledActions.reduce((sum, action) => sum + action.value.subtreeFailures, 0),
     };
 }
 
@@ -75,14 +121,9 @@ export async function handleNuke (nukeProps: NukeProps): Promise<UiResponse> {
         }
 
         const results = await Promise.allSettled(actionResult.promises);
-
-        if (results.some(result => result.status === "rejected")) {
-            return {
-                showToast: {
-                    text: "Mop failed! Please try again later.",
-                },
-            };
-        }
+        const failedActions = results.filter(result => result.status === "rejected").length;
+        const successfulActions = results.length - failedActions;
+        const totalFailures = failedActions + actionResult.subtreeFailures;
 
         const nukeEnd = Date.now();
 
@@ -93,6 +134,15 @@ export async function handleNuke (nukeProps: NukeProps): Promise<UiResponse> {
             toastVerbage = "removed and locked";
         } else {
             toastVerbage = nukeProps.lock ? "locked" : "removed";
+        }
+
+        if (totalFailures > 0) {
+            console.warn(`${nukeProps.target.id}: /u/${currentUsername} partially completed mop in ${nukeEnd - commentGatherEnd}ms (${failedActions}/${results.length} ${pluralize("action", results.length)} failed, ${actionResult.subtreeFailures} ${pluralize("subtree", actionResult.subtreeFailures)} failed).`);
+            return {
+                showToast: {
+                    text: `Completed with issues: ${failedActions} ${pluralize("action", failedActions)} and ${actionResult.subtreeFailures} ${pluralize("subtree", actionResult.subtreeFailures)} failed while attempting to ${toastVerbage} ${actionResult.commentsActioned} ${pluralize("comment", actionResult.commentsActioned)} (${successfulActions} actions succeeded). Refresh the page to review.`,
+                },
+            };
         }
 
         console.log(`${nukeProps.target.id}: /u/${currentUsername} successfully ${toastVerbage} ${actionResult.commentsActioned} ${pluralize("comment", actionResult.commentsActioned)} in ${nukeEnd - commentGatherEnd}ms.`);

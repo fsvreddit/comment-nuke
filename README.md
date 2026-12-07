@@ -4,7 +4,7 @@ Run Comment Mop using the three-dot menu or mod shield menu (depending on platfo
 
 From version 9.2, you can configure the default options for the Mop form in your app settings, which you can find via the [Developer Platform app portal](https://developers.reddit.com/my/communities).
 
-Mopping extremely large chains can fail, if this happens please try again, ensuring that the option to skip already actioned comments is enabled.
+Mopping extremely large chains can fail, if this happens please try again, ensuring that the option to skip already actioned comments is enabled. If some remove/lock operations or subtree fetches fail, mopping will continue and the final message will report what failed.
 
 ## Credits
 
@@ -19,6 +19,11 @@ For support for Comment Mop, please contact /u/fsv (the current maintainer) rath
 Comment Mop is open source and licensed under the BSD Three Clause license. [The source code is available on GitHub here](https://github.com/fsvreddit/comment-nuke).
 
 ## Change History
+
+### v9.3.2
+
+* Add more robust error handling in case individual comment removal fails
+* Add upgrade notifier feature
 
 ### v9.3.1
 
