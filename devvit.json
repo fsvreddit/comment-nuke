@@ -58,7 +58,13 @@
                         "helpText": "If set, comments already removed or locked (depending on what actions have been selected) won't get removed or locked again. Generally speaking, this is the desired behavior.",
                         "type": "boolean",
                         "defaultValue": true
-                    },
+                    }
+                }
+            },
+            "group_RestrictedMods": {
+                "type": "group",
+                "label": "Restricted Mods",
+                "fields": {
                     "restrictedMods": {
                         "label": "Restricted Mods",
                         "type": "string",
