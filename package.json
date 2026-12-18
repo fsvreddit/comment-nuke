@@ -15,7 +15,7 @@
     "type-check": "tsc --build --noEmit"
   },
   "engines": {
-    "node": ">=24.18.0"
+    "node": ">=26.6.2"
   },
   "dependencies": {
     "@devvit/shared-types": "0.15.8",
@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@fsvreddit/eslint-config": "^0.1.1",
-    "@types/node": "^22.19.7",
+    "@types/node": "^26.6.12",
     "@types/pluralize": "^0.0.33",
     "devvit": "0.15.8",
     "eslint": "^10.0.0",
