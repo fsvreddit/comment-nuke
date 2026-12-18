@@ -20,6 +20,10 @@ Comment Mop is open source and licensed under the BSD Three Clause license. [The
 
 ## Change History
 
+### v9.3.3
+
+* Improve help text on app settings
+
 ### v9.3.2
 
 * Add more robust error handling in case individual comment removal fails

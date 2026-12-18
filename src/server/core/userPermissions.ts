@@ -1,6 +1,7 @@
 import { context, reddit, redis, settings, User } from "@devvit/web/server";
 import { UiResponse } from "@devvit/web/shared";
 import { AppSetting } from "./settings";
+import { addDays } from "date-fns";
 
 function getPermissionsCacheKey (userId: string) {
     return `permissionsCache:${userId}`;
@@ -56,8 +57,8 @@ export async function canCurrentUserManagePostsAndComments (): Promise<boolean |
     const modPermissions = await currentUser.getModPermissionsForSubreddit(context.subredditName);
     const canManagePosts = modPermissions.includes("all") || modPermissions.includes("posts");
 
-    const keyExpiry = Date.now() + 1000 * 28 * 24 * 60 * 60; // 28 days
-    await redis.set(getPermissionsCacheKey(currentUser.id), JSON.stringify(canManagePosts), { expiration: new Date(keyExpiry) });
+    const keyExpiry = addDays(new Date(), 28); // 28 days
+    await redis.set(getPermissionsCacheKey(currentUser.id), JSON.stringify(canManagePosts), { expiration: keyExpiry });
 
     console.log(`Cache miss for user ${currentUser.username}, can nuke: ${canManagePosts}. Lookup took ${Date.now() - start}ms`);
     return canManagePosts;

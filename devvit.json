@@ -37,6 +37,7 @@
             "group_Defaults": {
                 "type": "group",
                 "label": "Comment Mop Defaults",
+                "helpText": "These settings control the initial values shown on the Mop form when you choose the 'Mop Comments' menu.",
                 "fields": {
                     "remove": {
                         "label": "Default for Remove Comments",
@@ -50,6 +51,7 @@
                     },
                     "skipDistinguished": {
                         "label": "Default for Skip Distinguished Comments",
+                        "helpText": "If set, the app will not remove/lock comments with the Mod badge",
                         "type": "boolean",
                         "defaultValue": true
                     },
